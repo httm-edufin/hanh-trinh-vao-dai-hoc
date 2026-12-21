@@ -381,9 +381,9 @@ const NODES = {
 const ICONS = {tinhtrang:'🧭',holland:'🧩',careermap:'🗺️',nganhnghe:'📚',kinhte:'📊',khac:'💻',ta:'🔤',tv:'📝',bangqt:'🌐',bangvn:'⭐',duhoc:'✈️',end_qt:'🏅',end_ct:'🎓',end_vn:'🏛️',end_ta2:'💻',end_tv2:'📖'};
 const FRAME = {x:35,y:222,w:325,h:88,t:'Khám phá bản thân cùng EduFin'};
 const METHODS = [
-  {n:'Xét tuyển thẳng (HSG)', s:'Tuyển thẳng HSG', row:'Tuyển thẳng\nHSG', ic:'🏆', d:'Dựa trên thành tích học sinh giỏi, giải thưởng.'},
+  {n:'KQ học tập PTTH', s:'KQ học tập PTTH', row:'Tuyển thẳng\nHSG', ic:'🏆', d:'Dựa trên kết quả học tập và thành tích học sinh giỏi, giải thưởng.'},
   {n:'Đánh giá năng lực (ĐGNL)', s:'ĐGNL', row:'ĐGNL', ic:'🧠', d:'Dựa trên điểm kỳ thi Đánh giá năng lực.'},
-  {n:'Thi tốt nghiệp THPT', s:'Thi THPT', row:'Thi THPT', ic:'📝', d:'Dựa trên điểm thi tốt nghiệp THPT.'}
+  {n:'KQ thi THPT', s:'KQ thi THPT', row:'Thi THPT', ic:'📝', d:'Dựa trên kết quả kỳ thi tốt nghiệp THPT.'}
 ];
 const METHOD_SHORT = METHODS.map(m=>m.s);
 const ORDER = {vnfull:[0,1,2], chuyentiep:[0,1,2], bangvn:[2,1,0]};
@@ -614,7 +614,7 @@ function renderMap(){
     const st = stateOf(id);
     const pos = `left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px`;
     if (n.kind==='group'){
-      html += `<div class="group mg ${st}" style="${pos}"><span class="gt">Phương thức xét tuyển</span>
+      html += `<div class="group mg ${st}" style="${pos}"><span class="gt">Phương thức xét tuyển chính</span>
         <div class="ml">${n.order.map((j,i)=>`<span class="${i===0?'top':'oth'}">${esc(METHODS[j].s)}</span>`).join('')}</div></div>`;
       continue;
     }
