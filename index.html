@@ -1158,7 +1158,7 @@ function syncSchool(){
 }
 $('#stuSchool').addEventListener('input', syncSchool);
 /* Chế độ tư vấn viên: khai báo trường một lần */
-const ADV_PIN='edufin2026'; /* PIN tạm — đổi trước khi dùng rộng rãi */
+const ADV_H='08a393aaa69e701f58f3ffbdb020896ec568d7ec9ac3ab500a3036ee0acccfe9'; /* mật khẩu mặc định, chỉ lưu dạng mã hoá một chiều */
 let ADV=false, advSch='', advNm='', advPh='';
 try{ ADV=sessionStorage.getItem('edu_adv')==='1'; localStorage.removeItem('edu_school'); advSch=sessionStorage.getItem('edu_school')||''; localStorage.removeItem('edu_advname'); advNm=sessionStorage.getItem('edu_advname')||''; advPh=sessionStorage.getItem('edu_advphone')||''; }catch(e){}
 window.eduIsAdv=()=>ADV;
@@ -1176,11 +1176,12 @@ function applyAdv(){
   if (window.holApplyMode) window.holApplyMode();
 }
 window.eduSetAdv=on=>{ ADV=on; if(!on){ advSch=''; advNm=''; advPh=''; try{ sessionStorage.removeItem('edu_school'); sessionStorage.removeItem('edu_advname'); sessionStorage.removeItem('edu_advphone'); }catch(e){} } try{ sessionStorage.setItem('edu_adv',on?'1':'0'); }catch(e){} applyAdv(); };
-$('#advLink').onclick=()=>{ $('#advPinBox').hidden=!$('#advPinBox').hidden; if(!$('#advPinBox').hidden) $('#advPin').focus(); };
+$('#advLink').onclick=()=>{ if(window.__pinLock) return; const bx=$('#advPinBox'); bx.hidden=!bx.hidden; $('#advPin').disabled=false; $('#advPinOk').disabled=false; $('#advPinErr').textContent=''; if(!bx.hidden){ $('#advPin').value=''; $('#advPin').focus(); } };
 $('#advPill').onclick=()=>{ resetPw(); $('#advOn').hidden=!$('#advOn').hidden; };
 async function sha(t){ try{ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('edufin|'+t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }catch(e){ return 'p:'+t; } }
-const RESET_CODE='EDUFIN-RESET-2026'; /* mã khôi phục: đưa mật khẩu về mặc định trên máy đang dùng */
-async function pinOk(t){ let h=''; try{ h=localStorage.getItem('edu_pin')||''; }catch(e){} return h ? (await sha(t))===h : t===ADV_PIN; }
+const RESET_H='539443e27cf7b0dea608fac43b9969a63a979d99ebb2567974179e1a17d4bb01'; /* mã khôi phục (dạng mã hoá): đưa mật khẩu về mặc định trên máy đang dùng */
+async function pinOk(t){ let h=''; try{ h=localStorage.getItem('edu_pin')||''; }catch(e){} const x=await sha(t); return h ? x===h : x===ADV_H; }
+window.eduPinOk=pinOk;
 function resetPw(){ ['#advPwOld','#advPwNew','#advPwNew2'].forEach(i=>$(i).value=''); $('#advPwMsg').textContent=''; $('#advPwMsg').className=''; $('#advPw').hidden=true; }
 let advNewT=null;
 $('#advNew').onclick=()=>{
@@ -1218,8 +1219,8 @@ $('#advPwOk').onclick=async()=>{
   m.className='ok'; m.textContent='Đã đổi mật khẩu trên máy này'; ['#advPwOld','#advPwNew','#advPwNew2'].forEach(i=>$(i).value=''); setTimeout(()=>{ resetPw(); $('#advOn').hidden=true; },1200);
 };
 $('#advPinOk').onclick=async()=>{
-  if($('#advPin').value.trim().toUpperCase()===RESET_CODE){ try{ localStorage.removeItem('edu_pin'); }catch(e){} $('#advPin').value=''; $('#advPinErr').textContent='Đã đặt lại mật khẩu về mặc định. Đăng nhập rồi đổi mật khẩu mới.'; return; }
-  if(await pinOk($('#advPin').value)){ $('#advPin').value=''; $('#advPinErr').textContent=''; window.eduSetAdv(true); $('#advOn').hidden=!!advSch; } else { $('#advPinErr').textContent='Sai mật khẩu'; $('#advPin').value=''; $('#advPin').disabled=true; $('#advPinOk').disabled=true; clearTimeout(window.__pinT); window.__pinT=setTimeout(()=>{ $('#advPinErr').textContent=''; $('#advPin').disabled=false; $('#advPinOk').disabled=false; $('#advPinBox').hidden=true; },2500); } };
+  if((await sha($('#advPin').value.trim().toUpperCase()))===RESET_H){ try{ localStorage.removeItem('edu_pin'); }catch(e){} $('#advPin').value=''; $('#advPinErr').textContent='Đã đặt lại mật khẩu về mặc định. Đăng nhập rồi đổi mật khẩu mới.'; return; }
+  if(await pinOk($('#advPin').value)){ $('#advPin').value=''; $('#advPinErr').textContent=''; window.eduSetAdv(true); $('#advOn').hidden=!!advSch; } else { $('#advPinErr').textContent='Sai mật khẩu'; $('#advPin').value=''; $('#advPin').disabled=true; $('#advPinOk').disabled=true; window.__pinLock=true; clearTimeout(window.__pinT); window.__pinT=setTimeout(()=>{ window.__pinLock=false; $('#advPinErr').textContent=''; $('#advPin').disabled=false; $('#advPinOk').disabled=false; $('#advPinBox').hidden=true; },2500); } };
 $('#advPin').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#advPinOk').click(); });
 $('#advSchoolOk').onclick=()=>{ advSch=$('#advSchool').value.trim(); advNm=$('#advName').value.trim(); advPh=$('#advPhone').value.trim(); try{ sessionStorage.setItem('edu_school',advSch); sessionStorage.setItem('edu_advname',advNm); sessionStorage.setItem('edu_advphone',advPh); }catch(e){} applyAdv(); $('#advOn').hidden=true; };
 $('#advSchool').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#advSchoolOk').click(); });
@@ -2528,7 +2529,7 @@ function bind(){
   q$('#hoPdf').onclick=openReview;
   q$('#hoQuick').onclick=exportQuick;
   q$('#hoAdvLink').onclick=()=>{ q$('#hoAdvBox').hidden=false; q$('#hoAdvLink').hidden=true; q$('#hoAdvPin').focus(); };
-  q$('#hoAdvOk').onclick=()=>{ if(q$('#hoAdvPin').value===ADV_PIN){ setAdv(true); } else { q$('#hoAdvErr').textContent='Sai mật khẩu'; q$('#hoAdvPin').value=''; setTimeout(()=>{ q$('#hoAdvErr').textContent=''; const x=q$('#hoAdvBox'); if(x) x.hidden=true; },2500); } };
+  q$('#hoAdvOk').onclick=async()=>{ if(window.eduPinOk&&await window.eduPinOk(q$('#hoAdvPin').value)){ setAdv(true); } else { q$('#hoAdvErr').textContent='Sai mật khẩu'; q$('#hoAdvPin').value=''; setTimeout(()=>{ q$('#hoAdvErr').textContent=''; const x=q$('#hoAdvBox'); if(x) x.hidden=true; },2500); } };
   q$('#hoAdvPin').addEventListener('keydown',e=>{ if(e.key==='Enter') q$('#hoAdvOk').click(); });
   q$('#hoAdvOff').onclick=()=>setAdv(false);
   q$('#rvClose').onclick=()=>{ q$('#holRv').hidden=true; q$('#rvBody').innerHTML=''; };
@@ -2631,8 +2632,6 @@ function reportInput(){
     n1:nums.n1||'', n2:nums.n2||'', n3:nums.n3||'', n4:nums.n4||'', ints:a.ints||[], field:a.field||'', likes:S.holland.likes||[], journey:(window.eduJourney?window.eduJourney():{}), undecided:!(a.ints&&a.ints.length)&&!a.field, fk:S.holland.fk||[], tries:S.holland.tries||1, extraAp:window.eduExtraAp||0, cnote:(window.eduCNote||'').trim(), cam:'', advisor:(window.eduAdvName?window.eduAdvName():'')};
 }
 const K6=['R','I','A','S','E','C'];
-const ADV_PIN='edufin2026';
-const ADV_PIN2=ADV_PIN;
 function setAdv(on){ window.eduSetAdv(on); }
 function applyMode(){
   const ADV=window.eduIsAdv&&window.eduIsAdv();
